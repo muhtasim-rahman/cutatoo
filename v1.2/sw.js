@@ -1,7 +1,7 @@
 /* ===========================================================
    CUTATOO — sw.js (basic app-shell cache)
 =========================================================== */
-const CACHE_NAME = "cutatoo-v1";
+const CACHE_NAME = "ccutatoo-v.2";
 const SHELL_FILES = [
   "./",
   "./index.html",
