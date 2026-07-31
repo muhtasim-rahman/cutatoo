@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
+<title>Cutatoo — Photo Editor</title>
+<meta name="description" content="Cutatoo — a friendly, all-in-one photo editor. Split, crop, filter, resize and more, all in your browser.">
+<meta name="theme-color" content="#C97B3D">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ============ SVG SYMBOL DEFS (logo + shared icons) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="potatoGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E3A263"/>
+      <stop offset="1" stop-color="#B96B34"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- ================= HOME PAGE ================= -->
+  <section class="app-page active" id="page-home">
+    <header class="page-topbar">
+      <div class="brand">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M9 5.5C6 8 4.5 12 5.5 17c1 5.4 4.8 9.5 10.5 9.5S26 22.4 27 17c1-5-.5-9-3.5-11.5C21 3.2 17.8 2 16 2s-4.9 1.2-7 3.5Z" fill="url(#potatoGrad)"/>
+          <circle cx="11.5" cy="12" r="1.3" fill="#5B3213" opacity="0.6"/>
+          <circle cx="20.5" cy="10.5" r="1" fill="#5B3213" opacity="0.5"/>
+          <circle cx="21" cy="19" r="1.2" fill="#5B3213" opacity="0.55"/>
+          <circle cx="16" cy="16" r="6" fill="#FBF6ED" opacity="0.9"/>
+          <circle cx="16" cy="16" r="6" fill="none" stroke="#B96B34" stroke-width="1"/>
+          <circle cx="16" cy="16" r="2.6" fill="#2B1B12"/>
+        </svg>
+        <span class="brand-name">Cutatoo</span>
+      </div>
+      <button class="icon-btn" id="homeNotifBtn" aria-label="Search projects">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7"/><path d="M20 20l-4.3-4.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="page-content">
+      <div class="greeting" id="homeGreeting">Hi there 👋</div>
+      <div class="greeting-sub">What are we making today?</div>
+
+      <div class="quick-row">
+        <button class="quick-card" id="homeNewBlankBtn">
+          <div class="qc-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <div class="qc-title">New canvas</div>
+          <div class="qc-sub">Start from a blank size</div>
+        </button>
+        <button class="quick-card" id="homeImportBtn">
+          <div class="qc-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4.5" width="18" height="15" rx="2.4" stroke="currentColor" stroke-width="1.6"/><circle cx="8.3" cy="9.3" r="1.4" stroke="currentColor" stroke-width="1.6"/><path d="M4 16.5l4.8-4.8a1.8 1.8 0 0 1 2.5 0l6.7 6.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+          <div class="qc-title">Import photo</div>
+          <div class="qc-sub">Edit an existing image</div>
+        </button>
+      </div>
+
+      <div class="section-title">Recent projects</div>
+      <div id="homeRecentGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= PROJECTS PAGE ================= -->
+  <section class="app-page" id="page-projects">
+    <header class="page-topbar">
+      <div class="brand"><span class="brand-name">Projects</span></div>
+      <button class="icon-btn" id="projNewFolderBtn" aria-label="New folder">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5M9.5 13.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="page-content">
+      <div class="search-bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7"/><path d="M20 20l-4.3-4.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <input type="text" id="projSearchInput" placeholder="Search projects">
+      </div>
+      <div class="chip-row" id="projFilterChips"></div>
+      <div class="section-title" id="projGridTitle">All projects</div>
+      <div id="projAllGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= CREATE PAGE ================= -->
+  <section class="app-page" id="page-create">
+    <header class="page-topbar">
+      <div class="brand"><span class="brand-name">New project</span></div>
+    </header>
+    <div class="page-content">
+      <div class="big-import-card" id="createImportCard">
+        <div class="bi-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 3v13M6.5 10.5L12 16l5.5-5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 20h15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+        <div class="bi-title">Import a photo</div>
+        <div class="bi-sub">Start editing an image from your device</div>
+        <input type="file" id="createFileInput" accept="image/*" hidden>
+      </div>
+
+      <div class="section-title">Or start blank</div>
+      <div class="preset-card-grid" id="createPresetGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= MENU PAGE ================= -->
+  <section class="app-page" id="page-menu">
+    <header class="page-topbar">
+      <div class="brand"><span class="brand-name">Menu</span></div>
+    </header>
+    <div class="page-content">
+      <div class="profile-card">
+        <div class="profile-avatar-sm">
+          <img id="menuAvatarImg" src="assets/muhtasim.webp" alt="" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;">
+          <span id="menuAvatarFallback">MR</span>
+        </div>
+        <div>
+          <div class="profile-name-lg" id="menuProfileName">You</div>
+          <div class="profile-sub-lg" id="menuProfileSub">Local account · not synced</div>
+        </div>
+      </div>
+
+      <div class="section-title">Account</div>
+      <div class="menu-list">
+        <div class="menu-row" id="menuSignInRow">
+          <div class="mr-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Z" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 20c1.4-4 4.2-6 7.5-6s6.1 2 7.5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+          <div>
+            <div class="mr-title">Sign in to sync</div>
+            <div class="mr-sub">Coming soon — cloud sync via Firebase</div>
+          </div>
+        </div>
+        <div class="menu-row">
+          <div class="mr-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v3M12 18v3M4.2 12H1M23 12h-3.2M6 6l1.8 1.8M16.2 16.2 18 18M6 18l1.8-1.8M16.2 7.8 18 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6"/></svg></div>
+          <div><div class="mr-title">Storage used</div><div class="mr-sub" id="menuStorageSub">Calculating…</div></div>
+        </div>
+      </div>
+
+      <div class="section-title">About</div>
+      <div class="menu-list">
+        <button class="menu-row" id="menuAboutDevBtn" style="width:100%;border:none;background:none;text-align:left;cursor:pointer;">
+          <div class="mr-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 20c1.4-4 4.2-6 7.5-6s6.1 2 7.5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+          <div class="mr-title">Developer</div>
+          <svg class="mr-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="menu-row"><div class="mr-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Z" stroke="currentColor" stroke-width="1.6"/></svg></div><div><div class="mr-title">Version</div><div class="mr-sub">Cutatoo v1.2</div></div></div>
+      </div>
+
+      <div class="section-title">Import project file</div>
+      <div class="menu-list">
+        <button class="menu-row" id="menuImportCutatooBtn" style="width:100%;border:none;background:none;text-align:left;cursor:pointer;">
+          <div class="mr-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4M7 9l5-5 5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 16v3a1.5 1.5 0 0 0 1.5 1.5h12A1.5 1.5 0 0 0 19.5 19v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+          <div class="mr-title">Open a .cutatoo file</div>
+          <input type="file" id="menuImportCutatooInput" accept=".cutatoo" hidden>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BOTTOM TABS ================= -->
+  <nav class="tabbar" id="tabbar">
+    <button class="tab-item active" data-page="home">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 11.5 12 4l8 7.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9a1 1 0 0 0 1 1h4v-6h2v6h4a1 1 0 0 0 1-1v-9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="tab-item" data-page="projects">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5.5" width="17" height="13" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5h17" stroke="currentColor" stroke-width="1.7"/></svg>
+      <span>Projects</span>
+    </button>
+    <button class="tab-item tab-create" data-page="create">
+      <span class="tab-create-btn"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+      <span>Create</span>
+    </button>
+    <button class="tab-item" data-page="menu">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>Menu</span>
+    </button>
+  </nav>
+
+</div>
+
+<!-- ================= EDITOR (overlay) ================= -->
+<div class="editor" id="editor" hidden>
+  <header class="editor-topbar">
+    <button class="icon-btn sm" id="editorBackBtn" aria-label="Back">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="editor-title-wrap">
+      <input class="editor-title" id="editorTitleInput" value="Untitled project">
+      <div class="editor-chips">
+        <span class="status-chip" id="editorSavedChip"><span class="dot"></span>Saved</span>
+        <span class="status-chip" id="editorDimChip">0×0</span>
+      </div>
+    </div>
+    <div class="editor-top-actions">
+      <button class="icon-btn sm" id="editorShareBtn" aria-label="Share and export">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="18" cy="5" r="2.4" stroke="currentColor" stroke-width="1.6"/><circle cx="6" cy="12" r="2.4" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="19" r="2.4" stroke="currentColor" stroke-width="1.6"/><path d="M8.1 10.8 15.9 6.2M8.1 13.2l7.8 4.6" stroke="currentColor" stroke-width="1.6"/></svg>
+      </button>
+      <button class="icon-btn sm" id="editorSaveBtn" aria-label="Save">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3h9.4a1.5 1.5 0 0 1 1.06.44l2.6 2.6a1.5 1.5 0 0 1 .44 1.06V19.5A1.5 1.5 0 0 1 18.5 21h-13A1.5 1.5 0 0 1 4 19.5v-15Z" stroke="currentColor" stroke-width="1.6"/><path d="M8 3v5h7V3M8 21v-6h8v6" stroke="currentColor" stroke-width="1.6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="canvas-stage" id="canvasStage">
+    <div class="canvas-viewport" id="canvasViewport">
+      <div class="canvas-inner" id="canvasInner">
+        <canvas id="editorCanvas"></canvas>
+        <div id="toolCanvasOverlay" style="position:absolute;inset:0;"></div>
+      </div>
+    </div>
+    <div class="compare-badge" id="compareBadge" hidden>Original</div>
+  </div>
+
+  <div class="editor-histbar">
+    <div class="hist-group">
+      <button class="hist-btn" id="undoBtn" title="Undo" disabled>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M8 7 3 12l5 5M3 12h11a6 6 0 0 1 0 12h-1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="hist-btn" id="redoBtn" title="Redo" disabled>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" style="transform:scaleX(-1)"><path d="M8 7 3 12l5 5M3 12h11a6 6 0 0 1 0 12h-1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <span class="zoom-readout" id="zoomReadout">100%</span>
+    <div class="hist-group">
+      <button class="compare-hold-btn" id="compareBtn" title="Hold to compare">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M5 8l-2 4 2 4M19 8l2 4-2 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="hist-btn" id="zoomFitBtn" title="Fit to screen">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 4H5a1 1 0 0 0-1 1v4M15 4h4a1 1 0 0 1 1 1v4M9 20H5a1 1 0 0 1-1-1v-4M15 20h4a1 1 0 0 0 1-1v-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <nav class="editor-toolbar" id="editorToolbar"></nav>
+
+  <div class="tool-panel" id="toolPanel" hidden>
+    <div class="tool-panel-head">
+      <span class="tool-panel-title" id="toolPanelTitle">Tool</span>
+      <div class="tool-panel-actions">
+        <button class="tp-icon-btn tp-cancel" id="toolCancelBtn" aria-label="Cancel">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button class="tp-icon-btn tp-apply" id="toolApplyBtn" aria-label="Apply">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="toolPanelBody"></div>
+  </div>
+</div>
+
+<!-- ================= SHEETS ================= -->
+
+<!-- Project ⋯ actions sheet -->
+<div class="sheet-overlay" id="projActionsOverlay" hidden>
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="projActionsTitle">Project</div>
+    <div class="action-list" id="projActionsList"></div>
+  </div>
+</div>
+
+<!-- Rename sheet -->
+<div class="sheet-overlay" id="renameOverlay" hidden>
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Rename project</div>
+    <input type="text" id="renameInput" style="margin-bottom:14px;">
+    <button class="btn btn-primary" id="renameConfirmBtn">Save name</button>
+  </div>
+</div>
+
+<!-- Move to folder sheet -->
+<div class="sheet-overlay" id="folderOverlay" hidden>
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Move to folder</div>
+    <div class="action-list" id="folderList"></div>
+    <div style="display:flex; gap:8px; margin-top:10px;">
+      <input type="text" id="newFolderNameInput" placeholder="New folder name">
+      <button class="icon-btn" id="newFolderCreateBtn" aria-label="Create folder">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Share / Export sheet -->
+<div class="sheet-overlay" id="shareOverlay" hidden>
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Share &amp; export</div>
+    <div id="shareBody"></div>
+  </div>
+</div>
+
+<!-- Export progress sheet -->
+<div class="sheet-overlay" id="exportProgressOverlay" hidden>
+  <div class="sheet">
+    <div class="export-progress">
+      <svg width="46" height="46" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M9 5.5C6 8 4.5 12 5.5 17c1 5.4 4.8 9.5 10.5 9.5S26 22.4 27 17c1-5-.5-9-3.5-11.5C21 3.2 17.8 2 16 2s-4.9 1.2-7 3.5Z" fill="url(#potatoGrad)"/>
+      </svg>
+      <div class="export-progress-label" id="exportProgressLabel" style="margin-top:10px;">Rendering edits…</div>
+      <div class="export-progress-track"><div class="export-progress-fill" id="exportProgressFill"></div></div>
+      <div class="export-progress-sub" id="exportProgressSub">This only takes a moment</div>
+    </div>
+  </div>
+</div>
+
+<!-- Developer profile sheet -->
+<div class="sheet-overlay" id="devOverlay" hidden>
+  <div class="sheet" style="text-align:center; padding-top:28px;">
+    <div class="sheet-handle"></div>
+    <div class="profile-avatar-sm" style="width:72px;height:72px;margin:0 auto 12px;font-size:1.3rem;">
+      <img id="devAvatarImg2" src="assets/muhtasim.webp" alt="" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;border-radius:50%;">
+      <span id="devAvatarFallback2">MR</span>
+    </div>
+    <div style="font-weight:700;font-size:1.05rem;">Muhtasim Rahman</div>
+    <div style="color:var(--ink-soft);font-size:0.82rem;margin-top:2px;">Developer &amp; Designer of Cutatoo</div>
+    <p style="font-size:0.85rem;color:var(--ink-soft);line-height:1.55;margin:14px 0 16px;">Cutatoo is built to make quick photo edits painless — no installs, no accounts required, everything runs right in your browser.</p>
+    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+      <a href="https://mdturzo.web.app" target="_blank" rel="noopener" class="filter-chip" style="text-decoration:none;">Portfolio</a>
+      <a href="https://github.com/muhtasim-rahman" target="_blank" rel="noopener" class="filter-chip" style="text-decoration:none;">GitHub</a>
+      <a href="mailto:mdturzo.dev@gmail.com" class="filter-chip" style="text-decoration:none;">Email</a>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm dialog (delete etc.) -->
+<div class="sheet-overlay" id="confirmOverlay" hidden>
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="confirmTitle">Are you sure?</div>
+    <p id="confirmBody" style="font-size:0.85rem;color:var(--ink-soft);margin-bottom:16px;"></p>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="confirmCancelBtn">Cancel</button>
+      <button class="btn btn-danger" id="confirmOkBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden canvases used internally -->
+<canvas id="workCanvas" hidden></canvas>
+
+<!-- ================= PWA INSTALL BANNER ================= -->
+<div class="install-banner" id="installBanner" hidden>
+  <div class="ib-icon">🥔</div>
+  <div class="ib-text">
+    <div class="ib-title" id="installBannerTitle">Install Cutatoo</div>
+    <div class="ib-sub" id="installBannerSub">Add it to your home screen for quick access</div>
+  </div>
+  <button class="ib-btn" id="installBannerBtn">Install</button>
+  <button class="ib-close" id="installBannerClose" aria-label="Dismiss">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+</div>
+
+<script src="js/vendor/jszip.min.js"></script>
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pipeline.js"></script>
+<script src="js/tools/tool-filters.js"></script>
+<script src="js/tools/tool-crop.js"></script>
+<script src="js/tools/tool-resize.js"></script>
+<script src="js/tools/tool-rotate.js"></script>
+<script src="js/tools/tool-border.js"></script>
+<script src="js/tools/tool-text.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/fileformat.js"></script>
+<script src="js/export.js"></script>
+<script src="js/page-home.js"></script>
+<script src="js/page-projects.js"></script>
+<script src="js/page-create.js"></script>
+<script src="js/page-menu.js"></script>
+<script src="js/pwa-install.js"></script>
+</body>
+</html>
